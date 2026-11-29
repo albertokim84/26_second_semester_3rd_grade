@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>잘 생각해 보기</title>
+  <style>
+    /* =====================================================================
+       디자인 토큰 및 기본 초기화 (외부 CDN 없이 100% 자체 스타일링)
+       ===================================================================== */
+    :root {
+      --bg-body: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-surface-hover: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --accent-blue: #2563eb;
+      --accent-blue-dark: #1d4ed8;
+      --accent-blue-soft: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+
+      --accent-indigo: #4f46e5;
+      --accent-indigo-soft: #eef2ff;
+      --accent-indigo-border: #c7d2fe;
+
+      --accent-teal: #0d9488;
+      --accent-teal-soft: #f0fdfa;
+      --accent-teal-border: #99f6e4;
+
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fffbeb;
+      --accent-amber-border: #fde68a;
+
+      --accent-emerald: #059669;
+      --accent-emerald-soft: #ecfdf5;
+      --accent-emerald-border: #a7f3d0;
+
+      --accent-rose: #e11d48;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: auto;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* =====================================================================
+       SPA 페이지 전환 핵심 규칙 (충돌 없는 명시적 display 제어)
+       ===================================================================== */
+    .page {
+      display: none;
+    }
+
+    .page.is-active {
+      display: block;
+      animation: fadeInPage 0.22s ease-out;
+    }
+
+    @keyframes fadeInPage {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =====================================================================
+       상단 고정 내비게이션 바
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: var(--radius-md);
+      transition: background-color 0.16s ease;
+      text-align: left;
+      min-height: 44px;
+    }
+
+    .brand-btn:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .brand-btn:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .top-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: transparent;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.is-active {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       메인 레이아웃 컨테이너
+       ===================================================================== */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 52px;
+    }
+
+    /* =====================================================================
+       홈 페이지 (히어로, 주제 카드 2x2 그리드, 참고 시뮬레이터 박스)
+       ===================================================================== */
+    .hero-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #ffffff 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      color: var(--accent-blue-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4.2vw, 2.9rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--text-secondary);
+      font-weight: 500;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .heading-bar {
+      width: 5px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .heading-bar--indigo { background-color: var(--accent-indigo); }
+    .heading-bar--amber { background-color: var(--accent-amber); }
+    .heading-bar--emerald { background-color: var(--accent-emerald); }
+    .heading-bar--slate { background-color: #334155; }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .topic-card {
+      width: 100%;
+      text-align: left;
+      background-color: #ffffff;
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-blue);
+      background-color: #fafdff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topic-card:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.35);
+      border-color: var(--accent-blue);
+    }
+
+    .topic-card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topic-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .topic-card:hover .topic-icon {
+      transform: scale(1.05);
+    }
+
+    .icon-blue { background-color: var(--accent-blue-soft); color: var(--accent-blue); }
+    .icon-indigo { background-color: var(--accent-indigo-soft); color: var(--accent-indigo); }
+    .icon-teal { background-color: var(--accent-teal-soft); color: var(--accent-teal); }
+    .icon-emerald { background-color: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .icon-amber { background-color: var(--accent-amber-soft); color: var(--accent-amber); }
+
+    .topic-card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .topic-card-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .topic-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-top: 4px;
+    }
+
+    /* 참고 시뮬레이터 박스 */
+    .links-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .links-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .links-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--text-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .links-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .links-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ext-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      min-height: 64px;
+      font-weight: 700;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .ext-link-card:hover {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .ext-link-card:hover .ext-link-tag {
+      color: #dbeafe;
+    }
+
+    .ext-link-tag {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 2px;
+    }
+
+    .ext-link-text {
+      display: block;
+      font-size: 0.96rem;
+      line-height: 1.4;
+    }
+
+    .ext-link-arrow {
+      flex-shrink: 0;
+      opacity: 0.75;
+    }
+
+    /* =====================================================================
+       상세 페이지 공통 헤더, 섹션, 콜아웃, 카드
+       ===================================================================== */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+      border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .page-header-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .content-section {
+      margin-bottom: 38px;
+    }
+
+    .intro-callout {
+      background-color: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.72;
+    }
+
+    .intro-callout--indigo {
+      background-color: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo-border);
+    }
+
+    .intro-callout--emerald {
+      background-color: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+    }
+
+    .conclusion-box {
+      background: linear-gradient(95deg, #eff6ff 0%, #eef2ff 55%, #f8fafc 100%);
+      border: 1px solid var(--accent-blue-border);
+      border-left: 5px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-top: 24px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .conclusion-box--emerald {
+      background: linear-gradient(95deg, #ecfdf5 0%, #eff6ff 60%, #f8fafc 100%);
+      border-color: var(--accent-emerald-border);
+      border-left-color: var(--accent-emerald);
+    }
+
+    .conclusion-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-blue-dark);
+      margin-bottom: 8px;
+    }
+
+    .conclusion-box--emerald .conclusion-title {
+      color: #065f46;
+    }
+
+    .conclusion-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.75;
+    }
+
+    /* 그리드 레이아웃 */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 일반 정보 카드 */
+    .info-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sub-block {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .sub-block--highlight-teal {
+      background-color: var(--accent-teal-soft);
+      border-color: var(--accent-teal-border);
+    }
+
+    .sub-block--highlight-blue {
+      background-color: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+    }
+
+    .sub-block--highlight-indigo {
+      background-color: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo-border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .badge-slate { background-color: #e2e8f0; color: #1e293b; }
+    .badge-teal { background-color: #ccfbf1; color: #115e59; }
+    .badge-blue { background-color: #dbeafe; color: #1e40af; }
+    .badge-indigo { background-color: #e0e7ff; color: #3730a3; }
+    .badge-amber { background-color: #fef3c7; color: #92400e; }
+    .badge-emerald { background-color: #d1fae5; color: #065f46; }
+
+    .text-strong-blue { color: var(--accent-blue-dark); font-weight: 700; }
+    .text-strong-rose { color: var(--accent-rose); font-weight: 700; }
+
+    .math-var {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--accent-blue-dark);
+      padding: 0 1px;
+    }
+
+    /* AI 수학 이유+예시 2단 내부 배치 */
+    .ai-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ai-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* 불릿 리스트 (CPU / GPU 페이지) */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-blue);
+    }
+
+    .bullet-list--indigo li::before {
+      background-color: var(--accent-indigo);
+    }
+
+    /* TV 유튜브 세로 단계 플로우 카드 */
+    .flow-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .flow-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .flow-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .flow-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flow-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .flow-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .flow-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .flow-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .flow-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 24px;
+      color: #94a3b8;
+    }
+
+    /* 반응형 비교 표 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      text-align: left;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      vertical-align: top;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table thead th {
+      background-color: var(--bg-surface);
+      font-weight: 800;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .data-table th.col-cpu {
+      background-color: var(--accent-blue-soft);
+      color: var(--accent-blue-dark);
+    }
+
+    .data-table th.col-gpu {
+      background-color: var(--accent-indigo-soft);
+      color: #3730a3;
+    }
+
+    .data-table td.row-label {
+      font-weight: 800;
+      color: var(--text-primary);
+      background-color: #fbfdff;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* 상세 페이지 하단 외부 링크 배너 */
+    .sim-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .sim-banner-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .sim-banner-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .sim-banner-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .sim-banner-btn:hover {
+      background-color: var(--accent-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .sim-banner-btn--emerald {
+      background-color: var(--accent-emerald);
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .sim-banner-btn--emerald:hover {
+      background-color: #047857;
+    }
+
+    /* =====================================================================
+       상세 페이지 하단 이전/홈/다음 내비게이션 바
+       ===================================================================== */
+    .bottom-nav {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bottom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.93rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      background-color: #ffffff;
+      color: var(--text-primary);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .bottom-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: #94a3b8;
+    }
+
+    .bottom-btn--home {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .bottom-btn--next {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .bottom-btn--next:hover {
+      background-color: var(--accent-blue-dark);
+      border-color: var(--accent-blue-dark);
+      color: #ffffff;
+    }
+
+    .bottom-btn:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       하단 푸터
+       ===================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      padding: 20px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       반응형 브레이크포인트 (태블릿 PC 및 모바일 최적화)
+       ===================================================================== */
+    @media (max-width: 900px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .ai-card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+      .main-container {
+        padding: 20px 14px 40px;
+      }
+      .hero-box {
+        padding: 28px 18px;
+      }
+      .topic-grid,
+      .links-grid,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .bottom-nav {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .bottom-btn {
+        width: 100%;
+      }
+      .flow-card {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       상단 고정 내비게이션 바
+       =================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" data-nav-target="page-home" aria-label="첫 페이지 잘 생각해 보기로 이동">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6"></path>
+            <path d="M10 22h4"></path>
+            <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"></path>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">잘 생각해 보기</span>
+          <span class="brand-sub">기술·정보통신 수업 핵심 정리</span>
+        </span>
+      </button>
+
+      <nav class="top-nav" aria-label="학습 주제 메뉴">
+        <button type="button" class="nav-btn is-active" data-nav-target="page-home" aria-current="page">홈</button>
+        <button type="button" class="nav-btn" data-nav-target="page-semi">반도체·AI 수학</button>
+        <button type="button" class="nav-btn" data-nav-target="page-speech">말의 한계</button>
+        <button type="button" class="nav-btn" data-nav-target="page-cpugpu">CPU·GPU</button>
+        <button type="button" class="nav-btn" data-nav-target="page-tv">TV 유튜브</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       메인 SPA 콘텐츠 영역 (5개 페이지 뷰)
+       =================================================================== -->
+  <main class="main-container">
+
+    <!-- ===============================================================
+         PAGE: 홈 (id="page-home")
+         =============================================================== -->
+    <section id="page-home" class="page is-active" aria-labelledby="home-title">
+      <div class="hero-box">
+        <div class="hero-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>수업 내용 핵심 정리</span>
+        </div>
+        <h1 id="home-title" class="hero-title">잘 생각해 보기</h1>
+        <p class="hero-subtitle">수업에서 배운 핵심 개념과 원리를 주제별로 차근차근 정리해 봅시다.</p>
+      </div>
+
+      <h2 class="section-heading">
+        <span class="heading-bar" aria-hidden="true"></span>
+        <span>학습 주제 살펴보기</span>
+      </h2>
+
+      <!-- 2x2 클릭 가능한 주제 카드 버튼 -->
+      <div class="topic-grid">
+        <button type="button" class="topic-card" data-nav-target="page-semi">
+          <div class="topic-card-top">
+            <span class="topic-icon icon-blue" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+              </svg>
+            </span>
+            <h3 class="topic-card-title">반도체 원리와 인공지능 수학</h3>
+          </div>
+          <p class="topic-card-desc">반도체의 원리에 필요한 학문과 인공지능 학습에 수학이 필요한 이유</p>
+          <span class="topic-card-cta">살펴보기 →</span>
+        </button>
+
+        <button type="button" class="topic-card" data-nav-target="page-speech">
+          <div class="topic-card-top">
+            <span class="topic-icon icon-amber" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <path d="M8 9h8M8 13h5"></path>
+              </svg>
+            </span>
+            <h3 class="topic-card-title">말의 시간적·공간적 한계</h3>
+          </div>
+          <p class="topic-card-desc">말이 왜곡·소멸되거나 정확히 전달되지 못한 사례와 정보 통신 기술의 발전</p>
+          <span class="topic-card-cta">살펴보기 →</span>
+        </button>
+
+        <button type="button" class="topic-card" data-nav-target="page-cpugpu">
+          <div class="topic-card-top">
+            <span class="topic-icon icon-indigo" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8M12 17v4"></path>
+                <polygon points="10 7.5 15 10 10 12.5 10 7.5"></polygon>
+              </svg>
+            </span>
+            <h3 class="topic-card-title">PC 유튜브 시청과 CPU·GPU</h3>
+          </div>
+          <p class="topic-card-desc">유튜브를 시청할 때 CPU와 GPU가 맡는 역할과 작업 방식 비교</p>
+          <span class="topic-card-cta">살펴보기 →</span>
+        </button>
+
+        <button type="button" class="topic-card" data-nav-target="page-tv">
+          <div class="topic-card-top">
+            <span class="topic-icon icon-emerald" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="13" rx="2"></rect>
+                <path d="M8 21h8"></path>
+                <path d="M7 12h10"></path>
+                <path d="M14 9l3 3-3 3"></path>
+                <path d="M10 15l-3-3 3-3"></path>
+              </svg>
+            </span>
+            <h3 class="topic-card-title">TV 유튜브 시청과 양방향 통신</h3>
+          </div>
+          <p class="topic-card-desc">셋톱박스 연결 TV로 유튜브를 보는 과정과 양방향 통신의 원리</p>
+          <span class="topic-card-cta">살펴보기 →</span>
+        </button>
+      </div>
+
+      <!-- 참고 시뮬레이터 외부 링크 박스 -->
+      <div class="links-box">
+        <div class="links-header">
+          <span class="links-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 class="links-title">참고 시뮬레이터 링크</h2>
+            <p class="links-sub">클릭하면 실습용 시뮬레이터가 새 창으로 열립니다.</p>
+          </div>
+        </div>
+
+        <div class="links-grid">
+          <a
+            href="https://albertokim84.github.io/computer_game_CPU_GPU_RAM_FlashMemory/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ext-link-card"
+          >
+            <span>
+              <span class="ext-link-tag">하드웨어 원리 체험</span>
+              <span class="ext-link-text">컴퓨터 하드웨어 시뮬레이터 (CPU·GPU·RAM·Flash Memory)</span>
+            </span>
+            <svg class="ext-link-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+
+          <a
+            href="https://albertokim84.github.io/watching_netflix/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ext-link-card"
+          >
+            <span>
+              <span class="ext-link-tag">통신 과정 체험</span>
+              <span class="ext-link-text">TV 영상 시청 및 양방향 통신 시뮬레이터</span>
+            </span>
+            <svg class="ext-link-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         PAGE: 반도체 원리와 인공지능 수학 (id="page-semi")
+         =============================================================== -->
+    <section id="page-semi" class="page" aria-labelledby="semi-title">
+      <div class="page-header">
+        <span class="page-header-icon icon-blue" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        </span>
+        <h1 id="semi-title" class="page-title">반도체 원리와 인공지능 수학</h1>
+      </div>
+
+      <!-- 섹션 A: 반도체의 원리에 필요한 학문과 이유 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar" aria-hidden="true"></span>
+          <span>반도체의 원리에 필요한 학문과 이유</span>
+        </h2>
+
+        <div class="intro-callout">
+          반도체는 작은 칩 안에서 전기 신호를 조절하는 부품이므로, 물질의 성질과 전기의 움직임을 다루는 기초 학문들이 함께 필요합니다.
+        </div>
+
+        <div class="grid-3">
+          <!-- 화학 카드 -->
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6"></path>
+                  <path d="M10 3v6.5L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L14 9.5V3"></path>
+                  <path d="M8.5 14h7"></path>
+                </svg>
+              </span>
+              <div>
+                <h3 class="card-title">화학</h3>
+                <p class="card-subtitle">물질의 성질과 원자 구조</p>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <span class="badge badge-slate">이유</span>
+              <p>순수한 규소(Si)에 다른 원소를 섞어 전기가 잘 통하게 만드는 <strong>'도핑(불순물 주입)'</strong> 원리를 이해해야 하기 때문입니다.</p>
+            </div>
+
+            <div class="sub-block sub-block--highlight-teal">
+              <span class="badge badge-teal">교과 연결</span>
+              <p>원소의 <strong>최외각 전자(원자가 전자)</strong> 개수를 알아야 전자가 1개 남아 자유 전자가 생기는 <span class="text-strong-blue">N형 반도체(인 첨가)</span>와, 전자가 1개 부족해 빈자리(양공)가 생기는 <span class="text-strong-rose">P형 반도체(붕소 첨가)</span>를 정확히 만들 수 있습니다.</p>
+            </div>
+          </article>
+
+          <!-- 물리학 카드 -->
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </span>
+              <div>
+                <h3 class="card-title">물리학</h3>
+                <p class="card-subtitle">전기의 흐름과 힘의 작용</p>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <span class="badge badge-slate">이유</span>
+              <p>반도체 내부에서 전자와 양공이 어느 방향으로 이동하고, 전지의 (+), (-)극을 연결했을 때 전류가 흐르거나 차단되는 원리를 설명해야 하기 때문입니다.</p>
+            </div>
+
+            <div class="sub-block sub-block--highlight-blue">
+              <span class="badge badge-blue">교과 연결</span>
+              <p><strong>전하 사이의 인력(당기는 힘)과 척력(미는 힘)</strong>, 전류·전압의 원리를 바탕으로 다이오드의 한 방향 전류 통과(<strong>정류 작용</strong>)와 트랜지스터의 <strong>전류 증폭</strong> 현상을 이해할 수 있습니다.</p>
+            </div>
+          </article>
+
+          <!-- 수학 카드 -->
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-indigo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"></path>
+                  <path d="M18 9l-5 5-4-4-3 3"></path>
+                </svg>
+              </span>
+              <div>
+                <h3 class="card-title">수학</h3>
+                <p class="card-subtitle">미세 설계와 신호의 계산</p>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <span class="badge badge-slate">이유</span>
+              <p>눈에 보이지 않는 전자들의 이동량과 증폭 비율을 정확히 계산하고, 손톱만 한 실리콘 판 위에 수십억 개의 회로를 빈틈없이 배치해야 하기 때문입니다.</p>
+            </div>
+
+            <div class="sub-block sub-block--highlight-indigo">
+              <span class="badge badge-indigo">교과 연결</span>
+              <p><strong>함수와 그래프</strong>를 이용해 입력 신호에 따라 출력 전류가 얼마나 커지는지 예측하고, <strong>도형과 좌표</strong> 개념을 활용해 초미세 회로를 겹치지 않게 설계합니다.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 섹션 B: 인공지능 학습에 수학이 필요한 이유와 예시 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar heading-bar--indigo" aria-hidden="true"></span>
+          <span>인공지능 학습에 수학이 필요한 이유와 예시</span>
+        </h2>
+
+        <div class="intro-callout intro-callout--indigo">
+          인공지능은 사람처럼 글자나 그림을 직관적으로 이해하지 못하고, 모든 정보를 숫자로 바꾸어 계산하면서 규칙을 찾아내기 때문에 수학이 필수적입니다.
+        </div>
+
+        <div class="stack-list">
+          <!-- AI 수학 카드 A -->
+          <article class="info-card">
+            <div class="ai-card-header">
+              <div class="ai-card-title-wrap">
+                <span class="card-icon icon-indigo" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"></path>
+                    <circle cx="9" cy="14" r="2"></circle>
+                    <circle cx="16" cy="8" r="2"></circle>
+                    <line x1="10.6" y1="12.6" x2="14.4" y2="9.4" stroke-dasharray="2 2"></line>
+                  </svg>
+                </span>
+                <h3 class="card-title">데이터를 숫자와 좌표로 바꾸어 비교하기 위해</h3>
+              </div>
+              <span class="badge badge-indigo" style="margin-bottom:0;">좌표평면과 거리</span>
+            </div>
+
+            <div class="ai-card-grid">
+              <div class="sub-block">
+                <span class="badge badge-slate">이유</span>
+                <p>사진, 소리, 글자 같은 다양한 데이터를 컴퓨터가 처리할 수 있는 숫자로 변환한 뒤, 데이터끼리 얼마나 비슷한지 <strong>'거리'</strong>로 계산해 분류하기 때문입니다.</p>
+              </div>
+              <div class="sub-block sub-block--highlight-blue">
+                <span class="badge badge-blue">예시</span>
+                <p>과일의 '당도'를 <i class="math-var">x</i>축, '무게'를 <i class="math-var">y</i>축으로 하는 좌표평면에 데이터를 점으로 찍어 둡니다. 새로운 과일이 들어왔을 때 기존 점들과의 거리를 계산해 사과 그룹에 더 가까우면 '사과', 수박 그룹에 더 가까우면 '수박'으로 자동 분류합니다.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- AI 수학 카드 B -->
+          <article class="info-card">
+            <div class="ai-card-header">
+              <div class="ai-card-title-wrap">
+                <span class="card-icon icon-indigo" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"></path>
+                    <line x1="6" y1="17" x2="19" y2="6"></line>
+                  </svg>
+                </span>
+                <h3 class="card-title">데이터 속 규칙을 찾아 미래를 예측하기 위해</h3>
+              </div>
+              <span class="badge badge-indigo" style="margin-bottom:0;">함수와 그래프</span>
+            </div>
+
+            <div class="ai-card-grid">
+              <div class="sub-block">
+                <span class="badge badge-slate">이유</span>
+                <p>수많은 데이터 사이에 숨어 있는 관계를 하나의 <strong>수학 공식(함수)</strong>으로 만들어 두면, 처음 보는 값을 넣었을 때도 결과를 계산해 맞힐 수 있기 때문입니다.</p>
+              </div>
+              <div class="sub-block sub-block--highlight-blue">
+                <span class="badge badge-blue">예시</span>
+                <p>'기온(<i class="math-var">x</i>)'에 따른 '아이스크림 판매량(<i class="math-var">y</i>)' 기록을 그래프에 점으로 나타낸 뒤, 점들 사이를 가장 잘 통과하는 일차함수 직선(<i class="math-var">y</i> = <i class="math-var">ax</i> + <i class="math-var">b</i>)을 구합니다. 이 식에 내일 예상 기온인 <strong>30</strong>을 대입하면 아이스크림이 몇 개나 팔릴지 미리 예측할 수 있습니다.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- AI 수학 카드 C -->
+          <article class="info-card">
+            <div class="ai-card-header">
+              <div class="ai-card-title-wrap">
+                <span class="card-icon icon-indigo" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6c3 12 15 12 18 0"></path>
+                    <circle cx="12" cy="15" r="2.2"></circle>
+                  </svg>
+                </span>
+                <h3 class="card-title">예측의 오차를 줄여 스스로 똑똑해지기 위해</h3>
+              </div>
+              <span class="badge badge-indigo" style="margin-bottom:0;">방정식과 최솟값 찾기</span>
+            </div>
+
+            <div class="ai-card-grid">
+              <div class="sub-block">
+                <span class="badge badge-slate">이유</span>
+                <p>인공지능이 처음 계산한 예측값은 실제 정답과 차이가 나는데, 이 <strong>차이(오차)</strong>를 숫자로 구한 뒤 오차가 가장 작아지도록 식의 숫자를 계속 수정해야 학습이 이루어지기 때문입니다.</p>
+              </div>
+              <div class="sub-block sub-block--highlight-blue">
+                <span class="badge badge-blue">예시</span>
+                <p>스팸 메일 판별 인공지능이 '무료', '당첨' 같은 단어에 부여하는 점수(가중치)를 조금씩 바꾸어 가며 테스트합니다. 실제 스팸 메일을 잘못 분류하는 오차가 <strong>0</strong>에 가장 가까워지는 지점의 숫자를 찾아내면서 판별 정확도를 높입니다.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 하단 페이지 이동 바 -->
+      <div class="bottom-nav">
+        <button type="button" class="bottom-btn bottom-btn--home" data-nav-target="page-home">
+          <span>첫 페이지로</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--next" data-nav-target="page-speech">
+          <span>다음 주제: 말의 한계 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         PAGE: 말의 시간적·공간적 한계 (id="page-speech")
+         =============================================================== -->
+    <section id="page-speech" class="page" aria-labelledby="speech-title">
+      <div class="page-header">
+        <span class="page-header-icon icon-amber" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 9h8M8 13h5"></path>
+          </svg>
+        </span>
+        <h1 id="speech-title" class="page-title">말의 시간적·공간적 한계</h1>
+      </div>
+
+      <!-- 섹션 A: 시간적 한계 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar heading-bar--amber" aria-hidden="true"></span>
+          <span>시간이 지나면서 말이 왜곡되거나 잊혀진 사례 (시간적 한계)</span>
+        </h2>
+
+        <div class="grid-2">
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </span>
+              <h3 class="card-title">소크라테스의 가르침과 '소크라테스의 문제'</h3>
+            </div>
+            <p class="flow-desc">
+              고대 그리스의 철학자 소크라테스는 자신의 생각을 글로 전혀 남기지 않고 제자들과 말로만 대화를 나누었습니다. 훗날 제자 플라톤 등이 스승의 말을 기억해 글로 옮겼지만, 시간이 흐르면서 <strong>어디까지가 실제 소크라테스의 말이고 어디부터가 제자의 생각이 덧대어진 것인지</strong> 구분할 수 없게 되었습니다.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                </svg>
+              </span>
+              <h3 class="card-title">기록이 없던 고대 부족의 역사 소멸</h3>
+            </div>
+            <p class="flow-desc">
+              문자로 기록하거나 인쇄하지 않고 부족 원로들의 암기만으로 역사를 전하던 사회에서는, 이야기를 외우던 사람이 병이나 사고로 갑자기 세상을 떠나면 <strong>수백 년 동안 이어져 온 역사와 기술 지식이 흔적도 없이 사라졌습니다.</strong>
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- 섹션 B: 공간적 한계 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar" aria-hidden="true"></span>
+          <span>멀리 전달되면서 많은 내용을 정확히 옮기지 못한 사례 (공간적 한계)</span>
+        </h2>
+
+        <div class="grid-2">
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                </svg>
+              </span>
+              <h3 class="card-title">조선 시대 봉수제(횃불·연기 신호)의 정보량 한계</h3>
+            </div>
+            <p class="flow-desc">
+              국경의 위급한 소식을 수백 km 떨어진 한양까지 빠르게 알리기 위해 산봉우리마다 횃불과 연기를 피우는 봉수제를 사용했습니다. 멀리까지 신호를 보낼 수는 있었지만, 연기 개수로 <strong>'적이 나타났다(2개)', '국경을 넘었다(4개)'</strong> 정도의 단순한 상태만 알릴 수 있었을 뿐, 적의 병력 수나 필요한 지원 물자 같은 구체적이고 많은 내용은 옮길 수 없었습니다.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="5" r="2.5"></circle>
+                  <path d="M9 20l2-6 3 2 2 4"></path>
+                  <path d="M6 12l4-2 3 2 4-2"></path>
+                </svg>
+              </span>
+              <h3 class="card-title">구두 전령의 기억 용량 한계</h3>
+            </div>
+            <p class="flow-desc">
+              종이 문서나 통신망이 발달하기 전, 먼 지역으로 파견되는 전령이 말로 명령을 외워 전달할 때는 사람이 한 번에 암기할 수 있는 분량에 한계가 있었습니다. 이 때문에 짧은 핵심 명령만 겨우 옮길 수 있었고, <strong>복잡한 숫자나 세부 지침은 이동하는 과정에서 빠지거나 잘못 전달되기 일쑤였습니다.</strong>
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- 핵심 정리 박스 -->
+      <div class="conclusion-box">
+        <div class="conclusion-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+          <span>핵심 정리</span>
+        </div>
+        <p class="conclusion-text">
+          이처럼 사람의 말은 기록되지 않으면 시간이 흐르며 기억의 한계로 변질되거나 잊히고, 직접 옮기려 하면 거리와 인간의 기억 용량 때문에 많은 내용을 정확하게 전달하기 어렵습니다. 이러한 <strong>시간적·공간적 한계</strong>를 해결하기 위해 정보를 종이에 새겨 대량으로 복제하는 <strong>인쇄술</strong>이 등장했고, 이후 전신·전화·인터넷 같은 <strong>현대 정보 통신 기술</strong>로 발전하게 되었습니다.
+        </p>
+      </div>
+
+      <!-- 하단 페이지 이동 바 -->
+      <div class="bottom-nav">
+        <button type="button" class="bottom-btn" data-nav-target="page-semi">
+          <span>← 이전 주제: 반도체·AI 수학</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--home" data-nav-target="page-home">
+          <span>첫 페이지로</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--next" data-nav-target="page-cpugpu">
+          <span>다음 주제: CPU·GPU →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         PAGE: PC 유튜브 시청과 CPU·GPU (id="page-cpugpu")
+         =============================================================== -->
+    <section id="page-cpugpu" class="page" aria-labelledby="cpugpu-title">
+      <div class="page-header">
+        <span class="page-header-icon icon-indigo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8M12 17v4"></path>
+            <polygon points="10 7.5 15 10 10 12.5 10 7.5"></polygon>
+          </svg>
+        </span>
+        <h1 id="cpugpu-title" class="page-title">PC 유튜브 시청과 CPU·GPU</h1>
+      </div>
+
+      <div class="intro-callout">
+        PC로 유튜브를 시청할 때 <strong class="text-strong-blue">CPU</strong>는 웹페이지 운영과 소리·조작을 총괄하는 <strong>'현장 매니저'</strong> 역할을 하고, <strong style="color:#4338ca;">GPU</strong>는 압축된 고화질 영상을 순식간에 풀어 화면에 그려내는 <strong>'영상 전문가'</strong> 역할을 합니다.
+      </div>
+
+      <!-- CPU와 GPU 2단 역할 카드 -->
+      <div class="content-section">
+        <div class="grid-2">
+          <!-- CPU 카드 -->
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-blue" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  <rect x="9" y="9" width="6" height="6"></rect>
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 class="card-title">CPU (중앙처리장치)의 역할: 총괄 제어 및 데이터 관리</h2>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              CPU는 복잡하고 다양한 일을 순서대로 정확하게 처리하는 두뇌로서, 영상 재생 외의 모든 시스템 운영을 맡습니다.
+            </div>
+
+            <ul class="bullet-list">
+              <li>
+                <strong>웹 브라우저 및 네트워크 관리:</strong> 인터넷(LAN·Wi-Fi)을 통해 유튜브 서버에서 영상·음성 데이터 패킷을 받아오고, 영상 아래의 댓글창, 추천 영상 목록, 광고 등 웹페이지 전체 화면을 구성합니다.
+              </li>
+              <li>
+                <strong>사용자 조작 즉시 반응:</strong> 마우스로 일시정지, 10초 건너뛰기, 화질 변경을 클릭하거나 키보드로 댓글을 입력할 때 명령을 즉시 실행합니다.
+              </li>
+              <li>
+                <strong>소리(오디오) 해독 및 싱크 맞추기:</strong> 영상과 함께 들어온 음성 데이터를 해석해 스피커로 내보내며, 입 모양(화면)과 목소리(소리)의 박자가 어긋나지 않도록 조율합니다.
+              </li>
+              <li>
+                <strong>작업 분배:</strong> 계산량이 엄청난 고화질 영상 데이터는 직접 처리하지 않고 GPU에게 넘겨 처리하도록 지시합니다.
+              </li>
+            </ul>
+          </article>
+
+          <!-- GPU 카드 -->
+          <article class="info-card">
+            <div class="card-head">
+              <span class="card-icon icon-indigo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                  <circle cx="8" cy="12" r="2.5"></circle>
+                  <circle cx="16" cy="12" r="2.5"></circle>
+                </svg>
+              </span>
+              <div>
+                <h2 class="card-title">GPU (그래픽처리장치)의 역할: 영상 압축 해제 및 화면 출력</h2>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              GPU는 단순하지만 양이 방대한 그래픽 계산을 수많은 코어로 한꺼번에 처리하는 장치로서, 움직이는 화면을 만드는 데 집중합니다.
+            </div>
+
+            <ul class="bullet-list bullet-list--indigo">
+              <li>
+                <strong>영상 압축 해제 (하드웨어 디코딩):</strong> 유튜브 영상은 인터넷 전송 속도를 높이기 위해 꾹꾹 압축(AV1, VP9 등)된 상태로 들어옵니다. GPU는 전용 회로를 이용해 1초에 30~60장씩 쏟아지는 압축 영상을 순식간에 원래의 화소(픽셀) 데이터로 풀어냅니다.
+              </li>
+              <li>
+                <strong>화면 크기 조절 및 화질 보정:</strong> 영상의 원래 해상도를 내 PC 모니터 크기나 전체 화면 비율에 맞게 깨짐 없이 확대·축소하고 색감을 선명하게 다듬습니다.
+              </li>
+              <li>
+                <strong>모니터 화면 출력 (렌더링):</strong> 해독이 완료된 수많은 픽셀 정보를 모니터 화면에 쉼 없이 연속으로 띄워 매끄러운 동영상으로 보여줍니다.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- 한눈에 보는 역할 비교 표 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar heading-bar--slate" aria-hidden="true"></span>
+          <span>한눈에 보는 역할 비교</span>
+        </h2>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:16%;">구분</th>
+                <th class="col-cpu" style="width:42%;">CPU (중앙처리장치)</th>
+                <th class="col-gpu" style="width:42%;">GPU (그래픽처리장치)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label">핵심 비유</td>
+                <td><strong>똑똑한 현장 총괄 매니저</strong></td>
+                <td><strong>수천 명이 동시에 그리는 화가 군단</strong></td>
+              </tr>
+              <tr>
+                <td class="row-label">주요 담당</td>
+                <td>브라우저 실행, 댓글·추천 영상 로딩, 마우스 클릭 처리, 소리 재생</td>
+                <td>압축된 영상 해독(디코딩), 모니터 해상도 맞춤, 화면 픽셀 그리기</td>
+              </tr>
+              <tr>
+                <td class="row-label">작업 방식</td>
+                <td>다양한 종류의 명령을 빠르고 정확하게 순차 처리</td>
+                <td>수백만 개의 픽셀 계산을 한꺼번에 동시에(병렬) 처리</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 외부 시뮬레이터 링크 카드 -->
+      <div class="sim-banner">
+        <div>
+          <span class="sim-banner-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>참고 링크</span>
+          </span>
+          <p class="sim-banner-title">관련 시뮬레이터로 직접 확인해 보기</p>
+        </div>
+        <a
+          href="https://albertokim84.github.io/computer_game_CPU_GPU_RAM_FlashMemory/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sim-banner-btn"
+        >
+          <span>시뮬레이터 열기</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+
+      <!-- 하단 페이지 이동 바 -->
+      <div class="bottom-nav">
+        <button type="button" class="bottom-btn" data-nav-target="page-speech">
+          <span>← 이전 주제: 말의 한계</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--home" data-nav-target="page-home">
+          <span>첫 페이지로</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--next" data-nav-target="page-tv">
+          <span>다음 주제: TV 유튜브 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         PAGE: TV 유튜브 시청과 양방향 통신 (id="page-tv")
+         =============================================================== -->
+    <section id="page-tv" class="page" aria-labelledby="tv-title">
+      <div class="page-header">
+        <span class="page-header-icon icon-emerald" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="13" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M7 12h10"></path>
+            <path d="M14 9l3 3-3 3"></path>
+            <path d="M10 15l-3-3 3-3"></path>
+          </svg>
+        </span>
+        <h1 id="tv-title" class="page-title">TV 유튜브 시청과 양방향 통신</h1>
+      </div>
+
+      <div class="intro-callout intro-callout--emerald">
+        집에서 셋톱박스가 연결된 TV로 유튜브를 시청할 때는 사용자의 조작 신호가 인터넷망을 통해 유튜브 서버에 전달되고, 서버에서 받은 디지털 데이터가 영상·음성 신호로 변환되어 TV로 출력됩니다.
+      </div>
+
+      <!-- 단계별 신호 전달 플로우 카드 (번호 없이 깔끔한 SVG 아이콘 + 하향 화살표) -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar heading-bar--emerald" aria-hidden="true"></span>
+          <span>신호 전달 과정</span>
+        </h2>
+
+        <div class="flow-wrap">
+          <!-- 단계 카드: 리모컨 → 셋톱박스 -->
+          <div class="flow-card">
+            <span class="flow-icon icon-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="2" width="10" height="20" rx="3"></rect>
+                <circle cx="12" cy="8" r="1.5"></circle>
+                <path d="M10 13h4M10 16h4"></path>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">영상 선택 및 제어 신호 전달</h3>
+                <span class="flow-badge">리모컨 → 셋톱박스</span>
+              </div>
+              <p class="flow-desc">시청자가 리모컨으로 유튜브 앱을 열고 원하는 영상을 누르면, 리모컨에서 발생한 적외선(IR) 또는 블루투스 무선 신호가 셋톱박스로 전달됩니다.</p>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+
+          <!-- 단계 카드: 셋톱박스 → LAN선 → 유튜브 서버 -->
+          <div class="flow-card">
+            <span class="flow-icon icon-emerald" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">영상 데이터 요청 송신</h3>
+                <span class="flow-badge">셋톱박스 → LAN선 → 유튜브 서버</span>
+              </div>
+              <p class="flow-desc">셋톱박스는 사용자의 선택 명령을 디지털 데이터 패킷으로 바꾸어 <strong>LAN선</strong>(또는 Wi-Fi 공유기)을 거쳐 인터넷망을 통해 멀리 있는 <strong>유튜브 서버</strong>로 '해당 영상을 보내달라'는 요청 신호를 전송합니다.</p>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+
+          <!-- 단계 카드: 유튜브 서버 → LAN선 → 셋톱박스 -->
+          <div class="flow-card">
+            <span class="flow-icon icon-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">압축된 영상·음성 데이터 수신</h3>
+                <span class="flow-badge">유튜브 서버 → LAN선 → 셋톱박스</span>
+              </div>
+              <p class="flow-desc">요청을 받은 유튜브 서버는 저장된 동영상과 소리 데이터를 빠르게 전송하기 위해 압축하고 잘게 쪼갠 데이터 패킷 형태로 인터넷망과 LAN선을 통해 집 안의 셋톱박스로 내려보냅니다.</p>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+
+          <!-- 단계 카드: 셋톱박스 내부 처리 -->
+          <div class="flow-card">
+            <span class="flow-icon icon-indigo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="10" rx="2"></rect>
+                <circle cx="17" cy="12" r="1.2"></circle>
+                <line x1="6" y1="12" x2="12" y2="12"></line>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">데이터 해독 및 신호 변환</h3>
+                <span class="flow-badge">셋톱박스 내부 처리</span>
+              </div>
+              <p class="flow-desc">셋톱박스는 인터넷으로 들어온 데이터 패킷을 순서대로 조립하고 압축을 풉니다(디코딩). 이때 셋톱박스 내부의 <strong>CPU</strong>는 앱 화면 구성과 재생·일시정지 같은 제어 명령을 처리하고, <strong>GPU</strong>는 압축된 고화질 영상 데이터를 TV가 표시할 수 있는 영상 신호로 빠르게 변환합니다.</p>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+
+          <!-- 단계 카드: 셋톱박스 → HDMI 케이블 → TV -->
+          <div class="flow-card">
+            <span class="flow-icon icon-amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16"></path>
+                <rect x="2" y="9" width="4" height="6" rx="1"></rect>
+                <rect x="18" y="9" width="4" height="6" rx="1"></rect>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">영상·음성 신호 전송</h3>
+                <span class="flow-badge">셋톱박스 → HDMI 케이블 → TV</span>
+              </div>
+              <p class="flow-desc">셋톱박스에서 변환된 고화질 영상 신호와 디지털 음성 신호는 유선 전송 매체인 <strong>HDMI 케이블</strong>을 통해 동시에 TV로 전달됩니다.</p>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+
+          <!-- 단계 카드: TV -->
+          <div class="flow-card">
+            <span class="flow-icon icon-emerald" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8M12 18v3"></path>
+                <polygon points="10 8.5 15 11 10 13.5 10 8.5"></polygon>
+              </svg>
+            </span>
+            <div class="flow-body">
+              <div class="flow-title-row">
+                <h3 class="flow-title">화면 및 소리 출력</h3>
+                <span class="flow-badge">TV</span>
+              </div>
+              <p class="flow-desc">TV는 HDMI 케이블로 전달받은 신호를 화면의 수많은 화소(픽셀)에 빛으로 표현하고 내장 스피커를 진동시켜 소리로 출력합니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 구성 요소별 역할과 오가는 신호 표 -->
+      <div class="content-section">
+        <h2 class="section-heading">
+          <span class="heading-bar heading-bar--slate" aria-hidden="true"></span>
+          <span>구성 요소별 역할과 오가는 신호</span>
+        </h2>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:22%;">구성 요소</th>
+                <th style="width:41%;">통신 과정에서의 역할</th>
+                <th style="width:37%;">오가는 신호의 형태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label">리모컨</td>
+                <td>사용자의 선택을 입력하는 송신기</td>
+                <td>적외선(IR) 또는 블루투스 무선 신호</td>
+              </tr>
+              <tr>
+                <td class="row-label">LAN선 (인터넷망)</td>
+                <td>셋톱박스와 유튜브 서버를 잇는 양방향 통로</td>
+                <td>디지털 데이터 패킷 (요청·응답)</td>
+              </tr>
+              <tr>
+                <td class="row-label">유튜브 서버</td>
+                <td>영상·음성 데이터를 저장하고 요청에 따라 전송</td>
+                <td>압축된 디지털 영상·음성 데이터</td>
+              </tr>
+              <tr>
+                <td class="row-label">셋톱박스</td>
+                <td>인터넷 데이터를 받아 TV용 신호로 해독·변환</td>
+                <td>디지털 패킷 → 영상·음성 신호</td>
+              </tr>
+              <tr>
+                <td class="row-label">HDMI 케이블</td>
+                <td>셋톱박스의 영상과 소리를 TV로 함께 전달</td>
+                <td>고화질 영상 신호 + 디지털 음성 신호</td>
+              </tr>
+              <tr>
+                <td class="row-label">TV</td>
+                <td>전달받은 신호를 빛과 소리로 바꾸는 출력 장치</td>
+                <td>시각 정보(화면) + 청각 정보(소리)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 양방향 통신 강조 정리 박스 -->
+      <div class="conclusion-box conclusion-box--emerald">
+        <div class="conclusion-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span>양방향 통신의 원리</span>
+        </div>
+        <p class="conclusion-text">
+          이 과정은 방송국에서 보내주는 전파를 일방적으로 받기만 하는 지상파 방송(단방향 통신)과 달리 <strong>양방향 통신</strong>으로 작동합니다. 유튜브 시청 중에도 셋톱박스는 인터넷 속도에 맞춰 화질을 자동으로 조절하거나, 다음 장면 데이터를 미리 보내달라는 상태 신호를 LAN선을 통해 유튜브 서버와 실시간으로 계속 주고받기 때문입니다.
+        </p>
+      </div>
+
+      <!-- 외부 시뮬레이터 링크 카드 -->
+      <div class="sim-banner">
+        <div>
+          <span class="sim-banner-label" style="color:#059669;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>참고 링크</span>
+          </span>
+          <p class="sim-banner-title">TV 시청 및 양방향 통신 시뮬레이터 보기</p>
+        </div>
+        <a
+          href="https://albertokim84.github.io/watching_netflix/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sim-banner-btn sim-banner-btn--emerald"
+        >
+          <span>시뮬레이터 열기</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+
+      <!-- 하단 페이지 이동 바 -->
+      <div class="bottom-nav">
+        <button type="button" class="bottom-btn" data-nav-target="page-cpugpu">
+          <span>← 이전 주제: CPU·GPU</span>
+        </button>
+        <button type="button" class="bottom-btn bottom-btn--home" data-nav-target="page-home">
+          <span>첫 페이지로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================
+       하단 푸터
+       =================================================================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>잘 생각해 보기 · 기술·정보통신 수업 핵심 정리</span>
+      <span>키보드 좌우 방향키(← / →)로도 주제를 이동할 수 있습니다.</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       순수 바닐라 JavaScript SPA 내비게이션 로직
+       =================================================================== -->
+  <script>
+    (function () {
+      const PAGE_ORDER = [
+        'page-home',
+        'page-semi',
+        'page-speech',
+        'page-cpugpu',
+        'page-tv'
+      ];
+
+      let currentPageId = 'page-home';
+
+      /**
+       * 지정된 페이지 ID로 화면을 전환하고 상단 내비게이션 및 스크롤을 초기화합니다.
+       * @param {string} pageId - 전환할 섹션의 ID
+       * @param {boolean} updateHash - URL 해시 동기화 여부
+       */
+      function navigateTo(pageId, updateHash) {
+        try {
+          if (PAGE_ORDER.indexOf(pageId) === -1) {
+            pageId = 'page-home';
+          }
+
+          const targetPage = document.getElementById(pageId);
+          if (!targetPage) return;
+
+          currentPageId = pageId;
+
+          // 1. 모든 .page에서 is-active 제거 후 대상 페이지에만 부여
+          const pages = document.querySelectorAll('.page');
+          pages.forEach(function (section) {
+            section.classList.remove('is-active');
+          });
+          targetPage.classList.add('is-active');
+
+          // 2. 상단 내비게이션 버튼 활성 상태 및 aria-current 갱신
+          const topNavButtons = document.querySelectorAll('.top-nav [data-nav-target]');
+          topNavButtons.forEach(function (btn) {
+            const target = btn.getAttribute('data-nav-target');
+            if (target === pageId) {
+              btn.classList.add('is-active');
+              btn.setAttribute('aria-current', 'page');
+            } else {
+              btn.classList.remove('is-active');
+              btn.removeAttribute('aria-current');
+            }
+          });
+
+          // 3. 페이지 전환 즉시 최상단으로 스크롤
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+
+          // 4. 해시 폴백 동기화 (iframe 등 보안 제한 환경에서도 안전하게 처리)
+          if (updateHash !== false) {
+            try {
+              if (window.location.hash !== '#' + pageId) {
+                window.history.replaceState(null, '', '#' + pageId);
+              }
+            } catch (hashErr) {
+              // sandboxed iframe/srcdoc 환경에서는 무시
+            }
+          }
+        } catch (err) {
+          console.error('페이지 전환 처리 중 오류가 발생했습니다:', err);
+        }
+      }
+
+      /**
+       * 모든 내비게이션 트리거와 키보드·해시 이벤트를 바인딩합니다.
+       */
+      function initNavigation() {
+        const navTriggers = document.querySelectorAll('[data-nav-target]');
+        navTriggers.forEach(function (trigger) {
+          trigger.addEventListener('click', function () {
+            const targetId = trigger.getAttribute('data-nav-target');
+            if (targetId) {
+              navigateTo(targetId, true);
+            }
+          });
+        });
+
+        // 키보드 좌우 화살표 이동 지원 (입력 요소 포커스 시 무시)
+        document.addEventListener('keydown', function (event) {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+            return;
+          }
+
+          const currentIndex = PAGE_ORDER.indexOf(currentPageId);
+          if (event.key === 'ArrowRight' && currentIndex < PAGE_ORDER.length - 1) {
+            navigateTo(PAGE_ORDER[currentIndex + 1], true);
+          } else if (event.key === 'ArrowLeft' && currentIndex > 0) {
+            navigateTo(PAGE_ORDER[currentIndex - 1], true);
+          }
+        });
+
+        // 해시 변경 시 페이지 동기화 폴백
+        window.addEventListener('hashchange', function () {
+          const hashId = window.location.hash.replace('#', '');
+          if (PAGE_ORDER.indexOf(hashId) !== -1 && hashId !== currentPageId) {
+            navigateTo(hashId, false);
+          }
+        });
+
+        // 초기 로드 시 해시가 유효하면 해당 페이지로, 아니면 홈으로 설정
+        const initialHash = window.location.hash.replace('#', '');
+        if (PAGE_ORDER.indexOf(initialHash) !== -1) {
+          navigateTo(initialHash, false);
+        } else {
+          navigateTo('page-home', false);
+        }
+      }
+
+      // DOMContentLoaded 및 이미 로드 완료된 환경 모두 완벽 대응
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNavigation);
+      } else {
+        initNavigation();
+      }
+    })();
+  </script>
+</body>
+</html>
